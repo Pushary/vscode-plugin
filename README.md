@@ -4,9 +4,24 @@
 
 <h1 align="center">Pushary for VS Code</h1>
 
-<p align="center">A control panel for your AI agent. Get a push when work finishes, answer the agent from your phone, and approve risky commands before they run.</p>
+<p align="center">Approve the VS Code agent's terminal commands, file edits and MCP calls from your phone. Deny from the notification, or approve once your phone is unlocked; a risky step opens in the app. Get a push when the agent finishes or needs an answer.</p>
 
 ---
+
+Built for the agent in VS Code, including GitHub Copilot agent mode. The same Pushary account also covers Claude Code, Codex, Cursor, Gemini CLI and Hermes.
+
+<p align="center">
+  <img src="https://pushary.com/press/readme/agent-approval-light.png" alt="Claude Code stops before git push origin main and asks for approval on your phone, with Approve, Deny and Deny with note" width="720" />
+</p>
+
+[Try an approval in your browser, no account needed](https://pushary.com/try?utm_source=github&utm_medium=readme&utm_campaign=readme_aeo_dec3&utm_content=vscode-plugin) · [Supported agents](https://pushary.com/docs/agents/supported-agents?utm_source=github&utm_medium=readme&utm_campaign=readme_aeo_dec3&utm_content=vscode-plugin)
+
+## Questions this answers
+
+- **How do I approve GitHub Copilot agent commands in VS Code from my phone?** Run `npx -y pushary@latest setup --agents vscode`. Terminal commands, file edits, patches and MCP calls then go through your Pushary policy, and the ones it asks about reach your phone.
+- **How do I get a notification when the VS Code agent finishes?** The agent sends a push when a long task finishes, or when a build, test or deploy fails.
+- **Can Pushary call me when VS Code waits for an approval?** Not yet. VS Code approvals reach you by push. [Calls](https://pushary.com/docs/agents/phone-calls?utm_source=github&utm_medium=readme&utm_campaign=readme_aeo_dec3&utm_content=vscode-plugin) work for Claude Code, Codex, Gemini CLI, Hermes and other agents.
+- **Is it free?** The plugin is MIT. Phone delivery needs a Pushary plan, from $9.99 a month on the web. New customers start with a 3-day trial, card required.
 
 ## What it is
 
