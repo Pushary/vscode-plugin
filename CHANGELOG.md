@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.16
+
+- The bundled copy of the redaction rules is brought up to date with the CLI 1.9.325 rules. It adds the check that spots a hidden token in a command head, which the VS Code gate does not use. What the gate sends is unchanged.
+
 ## 0.2.15
 
 - The VS Code gate hides 32-character hex keys and base64url tokens (letters, digits, `-` and `_`) in the command it sends to your phone. Before, a 32-character hex key was sent whole every time and a 43-character base64url token most of the time. Ordinary names, UUIDs and timestamps stay readable.
