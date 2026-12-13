@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.15
+
+- The VS Code gate hides 32-character hex keys and base64url tokens (letters, digits, `-` and `_`) in the command it sends to your phone. Before, a 32-character hex key was sent whole every time and a 43-character base64url token most of the time. Ordinary names, UUIDs and timestamps stay readable.
+
 ## 0.2.14
 
 - The VS Code gate uses the configured Pushary key when the shell has a placeholder with characters outside the Pushary key alphabet.
