@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.23
+
+- The bundled copy of the redaction rules hides an openssl `-password pass:` value, `MYSQL_PWD=` and `SSHPASS=`.
+
 ## 0.2.22
 
 - The bundled copy of the redaction rules hides curl, mysql and redis-cli passwords in a command split over lines with a shell `\`.
