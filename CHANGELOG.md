@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.17
+
+- The bundled copy of the redaction rules is brought up to date with the CLI 1.9.327 rules. Hiding a password inside a URL no longer slows down on long hyphen-joined text.
+
 ## 0.2.16
 
 - The bundled copy of the redaction rules is brought up to date with the CLI 1.9.325 rules. It adds the check that spots a hidden token in a command head, which the VS Code gate does not use. What the gate sends is unchanged.
