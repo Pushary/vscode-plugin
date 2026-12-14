@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.21
+
+- The bundled copy of the redaction rules hides `mysql -pVALUE` passwords and `redis-cli -a` / `--pass` passwords.
+
+## 0.2.20
+
+- The bundled copy of the command rules is brought up to date: PowerShell rules stop at a lone carriage return, and `git.exe` and `bash.exe` are refused like `git` and `bash`.
+
+## 0.2.19
+
+- The bundled copy of the redaction rules is brought up to date: curl commands hide the password after an email address, an empty user or `--user=`, and in every user flag of a command.
+
+## 0.2.18
+
+- The bundled copy of the redaction rules is brought up to date with the CLI 1.9.328 rules. It hides passwords after `PASS=`, `AUTH=` and `PASSPHRASE=`, keys of 32 to 39 letters and digits, and spots JSON web tokens in linear time on long text.
+
 ## 0.2.17
 
 - The bundled copy of the redaction rules is brought up to date with the CLI 1.9.327 rules. Hiding a password inside a URL no longer slows down on long hyphen-joined text.
