@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.22
+
+- The bundled copy of the redaction rules hides curl, mysql and redis-cli passwords in a command split over lines with a shell `\`.
+
 ## 0.2.21
 
 - The bundled copy of the redaction rules hides `mysql -pVALUE` passwords and `redis-cli -a` / `--pass` passwords.
