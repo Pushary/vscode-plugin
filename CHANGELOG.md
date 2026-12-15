@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.33
+
+- `agent-plugin/` is the same Pushary skill and MCP server packaged in the Agent Plugins 1.0.0 format, with a root `plugin.json` and `mcp.json`, for GitHub Copilot CLI and the awesome-copilot marketplace. Its MCP server signs in with OAuth instead of reading `PUSHARY_API_KEY`. The VS Code plugin at the repository root is unchanged.
+
 ## 0.2.32
 
 - `pushary` skill 0.14.1, from 0.14.0: the Mac branch points to Branch 4 for the command line, which Branch 3 became when the Windows app branch was added.

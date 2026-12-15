@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pushary",
+  "version": "0.2.33",
+  "description": "Official Pushary plugin. Adds the Pushary MCP server and a skill so an agent can send push notifications to a person's phone and ask them yes/no, multiple-choice or free-text questions that wait for an answer. Requires a Pushary account.",
+  "author": {
+    "name": "Pushary",
+    "email": "business@pushary.com",
+    "url": "https://pushary.com"
+  },
+  "homepage": "https://pushary.com/docs/agents/supported-agents",
+  "repository": "https://github.com/Pushary/vscode-plugin",
+  "license": "MIT",
+  "keywords": [
+    "notifications",
+    "push-notifications",
+    "human-in-the-loop",
+    "approvals",
+    "mcp"
+  ]
+}

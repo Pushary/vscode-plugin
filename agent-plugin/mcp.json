@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "pushary": {
+      "type": "streamable-http",
+      "url": "https://pushary.com/api/mcp/mcp"
+    }
+  }
+}
