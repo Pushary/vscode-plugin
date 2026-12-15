@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.27
+
+- The bundled copy of the redaction rules hides the password of a command written as a `_PWD` value, such as `DB_PWD: redis-cli -a x`. It used to hide only the command word.
+
 ## 0.2.26
 
 - The bundled copy of the redaction rules hides openssl passwords given with two dashes (`--password pass:x`), in quotes or on the next line after `\`, and a curl `--user=` password on the next line.
