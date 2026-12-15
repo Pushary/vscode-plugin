@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.26
+
+- The bundled copy of the redaction rules hides openssl passwords given with two dashes (`--password pass:x`), in quotes or on the next line after `\`, and a curl `--user=` password on the next line.
+
+## 0.2.25
+
+- The bundled copy of the redaction rules hides `_PASS`, `_AUTH` and `SSHPASS` keys in config and JSON form, such as `DB_PASS: x`, and a quoted `pass: 'x'`.
+
+## 0.2.24
+
+- The bundled copy of the redaction rules hides `_PWD` keys in config and JSON form, such as `DB_PWD: x` and `"DB_PWD":"x"`.
+
 ## 0.2.23
 
 - The bundled copy of the redaction rules hides an openssl `-password pass:` value, `MYSQL_PWD=` and `SSHPASS=`.
