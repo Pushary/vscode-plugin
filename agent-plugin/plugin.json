@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pushary",
-  "version": "0.2.33",
-  "description": "Official Pushary plugin. Adds the Pushary MCP server and a skill so an agent can send push notifications to a person's phone and ask them yes/no, multiple-choice or free-text questions that wait for an answer. Requires a Pushary account.",
+  "version": "0.2.34",
+  "description": "Lets GitHub Copilot reach you on your phone while it runs unattended. Copilot asks before an irreversible step, offers a choice between options, keeps a question open across a long run and resumes it, and sends one summary when a long Copilot CLI task finishes. Adds the Pushary MCP server over OAuth and a skill that activates only when you ask to be notified or step away. Pushary is a hosted service with paid plans; you need an account (pushary.com).",
   "author": {
     "name": "Pushary",
     "email": "business@pushary.com",
     "url": "https://pushary.com"
   },
-  "homepage": "https://pushary.com/docs/agents/supported-agents",
+  "homepage": "https://github.com/Pushary/vscode-plugin/tree/main/agent-plugin",
   "repository": "https://github.com/Pushary/vscode-plugin",
   "license": "MIT",
   "keywords": [

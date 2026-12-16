@@ -1,48 +1,57 @@
 # Pushary plugin for GitHub Copilot
 
-The official Pushary plugin in the [Agent Plugins](https://agent-plugins.org) format, for GitHub Copilot CLI and VS Code. It is maintained by Pushary.
+Let GitHub Copilot reach you on your phone while it works without you. Start a long Copilot CLI task, step away, and Copilot can:
 
-## What it adds
+- ask before an irreversible step, such as dropping a table or publishing a release, and wait for your yes or no;
+- offer a choice between options when two paths are reasonable and the wrong one wastes the run;
+- keep a question open for hours and pick the answer up later in the same run;
+- send one summary when the task finishes or fails.
 
-- `mcp.json`: the Pushary MCP server at `https://pushary.com/api/mcp/mcp`. The client signs in with OAuth the first time a tool is called.
-- `skills/pushary/SKILL.md`: when an agent should ask a person and when it should only notify them.
+The skill activates only when you ask to be notified, say you are stepping away, or run Copilot unattended. It does not replace Copilot's own permission prompts, and it does not ask about steps you already approved.
 
-Its tools include:
+## Example
+
+```bash
+copilot -p "Upgrade every service to Node 22 and fix the tests. Ask me before force-pushing anything, and ping me when it's done." --allow-tool 'pushary'
+```
+
+Copilot works, asks on your phone before the force-push, and sends a summary of what passed and what still fails. `--allow-tool 'pushary'` lets the run call the Pushary tools; without it a non-interactive run denies them.
+
+Sign in to the `pushary` MCP server once in an interactive `copilot` session (OAuth); after that, non-interactive runs can use it.
+
+## What it installs
+
+- `mcp.json`: the `pushary` MCP server at `https://pushary.com/api/mcp/mcp`. Copilot signs in with OAuth the first time a tool is called.
+- `skills/pushary-copilot/SKILL.md`: when to reach the user, and the four workflows above with example tool calls.
+
+The OAuth connection offers these tools:
 
 | Tool | Purpose |
 | --- | --- |
-| `ask_user` | Ask a yes/no, multiple-choice or free-text question on the person's phone |
-| `wait_for_answer` | Wait for the answer to a question |
-| `send_notification` | Send a push notification, such as a finished or failed task |
+| `ask_user` | Ask a yes/no, multiple-choice or free-text question |
+| `wait_for_answer` | Keep waiting on a pending question by its `correlationId` |
 | `cancel_question` | Withdraw a question that is no longer needed |
-| `list_questions` | List open and answered questions |
+| `list_questions` | Find recent questions and their answers, for example after a restart |
+| `send_notification` | Send one update, such as a finished or failed task |
+| `schedule_reminder` | Set a one-time reminder |
+| `propose_scope` | Record a run boundary for you to agree to |
 
-## Requirements
+A question asked through this connection closes 10 minutes after it is sent, unless Copilot passes `openForMinutes` (up to 1440). An unanswered question is never treated as approval.
 
-A Pushary account. Questions and notifications arrive in the Pushary app for iOS or Android, the Mac app, or the web dashboard. Phone delivery needs a paid plan.
-
-## Limits
-
-- With an OAuth sign-in, a question closes 10 minutes after it is sent unless the agent passes `openForMinutes` (up to 1440).
-- An OAuth session gets the tools listed above. Session lists and screenshots need an API key, which the VS Code plugin below uses.
+Pushary is a hosted service with paid plans; you need an account (pushary.com). Questions reach a phone only when the Pushary app or web push is set up for the account.
 
 ## Install
 
-GitHub Copilot CLI, from this repository:
+GitHub Copilot CLI:
 
 ```bash
 copilot plugin install Pushary/vscode-plugin:agent-plugin
 ```
 
-## Approval gating in VS Code
-
-This folder has no hooks. The parent repository contains the VS Code plugin, which also routes tool calls through a Pushary approval policy; install it with `npx -y pushary@latest setup --agents vscode`. Install one or the other, not both: each adds an MCP server named `pushary`.
-
 ## Links
 
-- Documentation: https://pushary.com/docs/agents/supported-agents
 - Source: https://github.com/Pushary/vscode-plugin
-- Security: [SECURITY.md](../SECURITY.md)
+- Security: https://github.com/Pushary/vscode-plugin/blob/main/SECURITY.md
 
 ## License
 

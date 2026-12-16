@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.34
+
+- `agent-plugin/` carries its own skill, `pushary-copilot`, in place of the general `pushary` skill. It covers only the OAuth MCP tools the package installs, activates only when the user asks to be notified, steps away or runs Copilot unattended, and walks through four Copilot workflows: asking before an irreversible step, notifying when a long Copilot CLI task ends, choosing between options, and keeping a question open across a long run. The package README and description lead with those workflows. The VS Code plugin at the repository root is unchanged.
+
 ## 0.2.33
 
 - `agent-plugin/` is the same Pushary skill and MCP server packaged in the Agent Plugins 1.0.0 format, with a root `plugin.json` and `mcp.json`, for GitHub Copilot CLI and the awesome-copilot marketplace. Its MCP server signs in with OAuth instead of reading `PUSHARY_API_KEY`. The VS Code plugin at the repository root is unchanged.
