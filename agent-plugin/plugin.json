@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pushary",
-  "version": "0.2.34",
-  "description": "Lets GitHub Copilot reach you on your phone while it runs unattended. Copilot asks before an irreversible step, offers a choice between options, keeps a question open across a long run and resumes it, and sends one summary when a long Copilot CLI task finishes. Adds the Pushary MCP server over OAuth and a skill that activates only when you ask to be notified or step away. Pushary is a hosted service with paid plans; you need an account (pushary.com).",
+  "version": "0.2.36",
+  "description": "Copilot CLI's permission prompts reach your phone while you are away: a preToolUse hook sends the command or file change your Pushary rules flag to your phone, and your tap becomes Copilot's allow or deny. Copilot can also ask before an irreversible step, offer a choice between options, keep a question open across a long run, and send one summary when a long task finishes. Adds the Pushary MCP server over OAuth, a skill that activates only when you ask to be notified or step away, and the hook, which needs a Pushary API key and otherwise leaves Copilot's own prompts in charge. Pushary is a hosted service with paid plans; you need an account (pushary.com).",
   "author": {
     "name": "Pushary",
     "email": "business@pushary.com",

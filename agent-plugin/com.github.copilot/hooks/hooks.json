@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "command -v node >/dev/null 2>&1 && node \"$COPILOT_PLUGIN_ROOT/scripts/pushary-gate.mjs\"; exit 0",
+        "powershell": "if (Get-Command node -ErrorAction SilentlyContinue) { node \"$env:COPILOT_PLUGIN_ROOT/scripts/pushary-gate.mjs\" }; exit 0",
+        "timeoutSec": 60
+      }
+    ]
+  }
+}

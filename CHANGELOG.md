@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.36
+
+- `agent-plugin/` adds a Copilot CLI `preToolUse` hook (`com.github.copilot/hooks/hooks.json`) that runs the same gate as the VS Code plugin. When Copilot CLI is about to run a command or change a file that your Pushary policy says needs a person, the question goes to your phone and your answer becomes Copilot's allow or deny.
+- When Pushary has no opinion, there is no Pushary API key on the machine, Pushary cannot be reached for a verdict, or Node.js is missing, the hook returns empty output and Copilot's own permission flow decides. When a person was owed an answer and none came (no tap in time, "handle it at the computer", no device, a terminal-only rule), the hook answers "ask": Copilot shows its prompt in an interactive session and denies in `-p` and autopilot runs, so an unanswered approval never runs because Copilot was set to allow everything. A failure after the question was created, or a state the gate cannot verify, denies, as it does in VS Code.
+- The gate reads Copilot CLI's `toolName` and `toolArgs` (an object, a JSON string, or `apply_patch`'s raw patch text) and answers with its flat `permissionDecision`. Copilot's own Pushary MCP calls (`pushary-*`) and arguments it cannot read are passed through. Questions are labelled "Copilot CLI"; the server still receives these calls as `source: "vscode"`.
+- For `source: "vscode"` only, the server maps Copilot CLI's `view` to Read, `glob` to Glob, `grep` and `rg` to Grep, `create` to Write, `str_replace` and `str_replace_editor` to Edit, and `write_bash` and `write_powershell` to Bash with the typed input as the command. Cursor's tool names are unchanged.
+
 ## 0.2.35
 
 - `pushary` skill 0.14.2, from 0.14.1: `ask_user` takes PDFs, recordings and a video uploaded with `prepare_attachment`, and links written as https URLs or [label](https://...) open when tapped.

@@ -7,7 +7,21 @@ Let GitHub Copilot reach you on your phone while it works without you. Start a l
 - keep a question open for hours and pick the answer up later in the same run;
 - send one summary when the task finishes or fails.
 
-The skill activates only when you ask to be notified, say you are stepping away, or run Copilot unattended. It does not replace Copilot's own permission prompts, and it does not ask about steps you already approved.
+The skill activates only when you ask to be notified, say you are stepping away, or run Copilot unattended. It does not ask about steps you already approved.
+
+## Copilot's permission prompts on your phone
+
+The plugin also adds a Copilot CLI `preToolUse` hook. When Copilot is about to run a command or change a file that your Pushary rules say needs a person, the question goes to your phone instead of waiting at the terminal. Tap allow and Copilot runs it; tap deny and Copilot is told not to, with the reason. Rules you set in Pushary, such as always allowing `git status` or never allowing a force-push, apply the same way they do in Claude Code, Codex and VS Code.
+
+The hook needs a Pushary API key on the machine, which the OAuth sign-in above does not create. Run this once:
+
+```bash
+npx -y pushary@latest setup
+```
+
+It saves a key to `~/.pushary/config.json`, or you can set `PUSHARY_API_KEY`. Without a key, when Pushary has no rule for the call or cannot be reached, or when Node.js is missing, the hook steps aside and Copilot's own permission flow decides, as if it were not installed.
+
+When your phone was asked and no answer came in time, the hook does not let the call through. It hands it back to Copilot's prompt in an interactive session, and in `-p` and autopilot runs, where there is no prompt, Copilot denies it. An unanswered approval is never treated as a yes, even when Copilot was started with `--allow-all-tools`. Copilot's own calls to the Pushary tools are never sent back to your phone.
 
 ## Example
 
@@ -23,6 +37,7 @@ Sign in to the `pushary` MCP server once in an interactive `copilot` session (OA
 
 - `mcp.json`: the `pushary` MCP server at `https://pushary.com/api/mcp/mcp`. Copilot signs in with OAuth the first time a tool is called.
 - `skills/pushary-copilot/SKILL.md`: when to reach the user, and the four workflows above with example tool calls.
+- `com.github.copilot/hooks/hooks.json`: the `preToolUse` hook, which runs `scripts/pushary-gate.mjs` with Node.js. It is the same gate the Pushary VS Code plugin runs, generated from it, with no dependencies.
 
 The OAuth connection offers these tools:
 

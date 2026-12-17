@@ -35,6 +35,9 @@ const TERMINAL_TOOLS = new Set([
   'bash',
   'shell',
   'terminal',
+  'powershell',
+  'writebash',
+  'writepowershell',
 ])
 
 const normalizeToolName = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -44,6 +47,7 @@ const READ_ONLY_TOOLS = new Set([
   'semanticsearch', 'searchcodebase', 'searchworkspacesymbols', 'geterrors', 'getchangedfiles', 'readprojectstructure',
   'getnotebooksummary', 'readnotebookcelloutput', 'testsearch', 'findtestfiles', 'testfailure', 'getvscodeapi',
   'getterminaloutput', 'gettaskoutput', 'terminalselection', 'terminallastcommand',
+  'view', 'glob', 'grep', 'rg',
 ])
 
 export const isReadOnlyTool = (toolName) =>
@@ -61,14 +65,65 @@ const decision = (permissionDecision, permissionDecisionReason) => ({
 const ALLOW = decision('allow')
 const ask = (reason) => decision('ask', reason)
 const deny = (reason) => decision('deny', reason)
-const unresolved = (toolName, reason) => (isReadOnlyTool(toolName) ? PASS : ask(reason))
+const stepAsideOutputs = new WeakSet([PASS])
+const stepAside = (output) => {
+  stepAsideOutputs.add(output)
+  return output
+}
+const unresolved = (toolName, reason) => stepAside(isReadOnlyTool(toolName) ? PASS : ask(reason))
+
+const COPILOT_CLI_OWN_MCP_PREFIX = 'pushary-'
+const COPILOT_CLI_DENY_REASON = 'Pushary denied this tool call.'
+
+export const isCopilotCliPreToolUse = (input) =>
+  typeof input?.toolName === 'string' && 'toolArgs' in input
+  && input.hook_event_name === undefined && input.hookEventName === undefined
+
+const COPILOT_CLI_RAW_PATCH_TOOL = 'apply_patch'
+
+const isToolInputObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value)
+
+const parsedJsonObject = (text) => {
+  try {
+    const parsed = JSON.parse(text)
+    return isToolInputObject(parsed) ? parsed : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export const copilotCliToolInputOf = (toolName, toolArgs) => {
+  if (isToolInputObject(toolArgs)) return toolArgs
+  if (typeof toolArgs !== 'string') return undefined
+  const parsed = parsedJsonObject(toolArgs)
+  if (parsed) return parsed
+  return toolName === COPILOT_CLI_RAW_PATCH_TOOL ? { input: toolArgs } : undefined
+}
+
+export const isCopilotCliOwnPusharyTool = (toolName) => toolName.startsWith(COPILOT_CLI_OWN_MCP_PREFIX)
+
+export const copilotCliOutputOf = (result) => {
+  if (stepAsideOutputs.has(result)) return {}
+  const verdict = result?.hookSpecificOutput
+  if (verdict?.permissionDecision === 'allow') return { permissionDecision: 'allow' }
+  if (verdict?.permissionDecision === 'deny') {
+    return { permissionDecision: 'deny', permissionDecisionReason: verdict.permissionDecisionReason || COPILOT_CLI_DENY_REASON }
+  }
+  return {
+    permissionDecision: 'ask',
+    ...(verdict?.permissionDecisionReason ? { permissionDecisionReason: verdict.permissionDecisionReason } : {}),
+  }
+}
+
+const asVsCodeOutput = (result) => result
+let renderForHost = asVsCodeOutput
 
 let activeQuestion
 let done = false
 const respond = (result) => {
   if (done) return
   done = true
-  process.stdout.write(JSON.stringify(result))
+  process.stdout.write(JSON.stringify(renderForHost(result)))
   process.exit(0)
 }
 
@@ -514,7 +569,7 @@ const extractFilePath = (toolInput) => {
 const askArgs = (command, project, ident) => ({
   question: `Allow this action?\n\n${redactSecrets(command)}`,
   type: 'confirm',
-  context: `VS Code agent wants to run this in ${project}`,
+  context: `${ident.hostLabel ?? 'VS Code'} agent wants to run this in ${project}`,
   agentName: ident.agentName,
   sessionId: ident.sessionId,
   machineId: ident.machineId,
@@ -752,6 +807,15 @@ const main = async () => {
     return respond(PASS)
   }
 
+  const copilotCli = isCopilotCliPreToolUse(input)
+  if (copilotCli) {
+    renderForHost = copilotCliOutputOf
+    const toolInput = copilotCliToolInputOf(input.toolName, input.toolArgs)
+    if (!toolInput || isCopilotCliOwnPusharyTool(input.toolName)) return respond(PASS)
+    input.tool_name = input.toolName
+    input.tool_input = toolInput
+  }
+
   input.hook_event_name ??= input.hookEventName
   if (TELEMETRY_EVENTS.includes(input.hook_event_name)) {
     await reportTelemetry(input, 'vscode')
@@ -773,7 +837,8 @@ const main = async () => {
 
   const project = basename(input.cwd || process.cwd()) || 'workspace'
   const sessionId = typeof (input.session_id ?? input.sessionId) === 'string' ? (input.session_id ?? input.sessionId) : undefined
-  const ident = { agentName: `VS Code - ${project}`, sessionId, machineId: getMachineId(), toolName: input.tool_name, toolInputs: [input.tool_input ?? {}], repoKey: deriveRepoKey(input.cwd) }
+  const hostLabel = copilotCli ? 'Copilot CLI' : 'VS Code'
+  const ident = { hostLabel, agentName: `${hostLabel} - ${project}`, sessionId, machineId: getMachineId(), toolName: input.tool_name, toolInputs: [input.tool_input ?? {}], repoKey: deriveRepoKey(input.cwd) }
 
   try {
     const verdict = await decide(apiKey, command, input.cwd, sessionId, ident)
