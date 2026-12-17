@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.35
+
+- `pushary` skill 0.14.2, from 0.14.1: `ask_user` takes PDFs, recordings and a video uploaded with `prepare_attachment`, and links written as https URLs or [label](https://...) open when tapped.
+
 ## 0.2.34
 
 - `agent-plugin/` carries its own skill, `pushary-copilot`, in place of the general `pushary` skill. It covers only the OAuth MCP tools the package installs, activates only when the user asks to be notified, steps away or runs Copilot unattended, and walks through four Copilot workflows: asking before an irreversible step, notifying when a long Copilot CLI task ends, choosing between options, and keeping a question open across a long run. The package README and description lead with those workflows. The VS Code plugin at the repository root is unchanged.
