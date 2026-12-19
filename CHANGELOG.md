@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.39
+
+- `pushary` skill 0.14.5, from 0.14.4: the night rule for taking the safe default now says it also needs no reply with `handoffAction: "stop"`, matching the guidance Pushary sends with `personNight`.
+
+## 0.2.38
+
+- `pushary` skill 0.14.4, from 0.14.3: when the agent takes the safe default during the person's night, it first closes the question with `cancel_question`, so the question no longer waits for them in the morning. A reply with `handoffAction: "stop"` means stop. If `cancelledByThisCall` is not true it waits once with `wait_for_answer` and follows the answer, and a question still pending means no default.
+
+## 0.2.37
+
+- `pushary` skill 0.14.3, from 0.14.2: when an `ask_user` reply or a `schedule_reminder` result carries `personNight`, it is night for the person and they are likely asleep. The agent does not try to wake them: it works on something else, takes the safe default and lists it, or stops with a short note, and tells them when their night ends.
+
 ## 0.2.36
 
 - `agent-plugin/` adds a Copilot CLI `preToolUse` hook (`com.github.copilot/hooks/hooks.json`) that runs the same gate as the VS Code plugin. When Copilot CLI is about to run a command or change a file that your Pushary policy says needs a person, the question goes to your phone and your answer becomes Copilot's allow or deny.
