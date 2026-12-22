@@ -73,6 +73,10 @@ const stepAside = (output) => {
 const unresolved = (toolName, reason) => stepAside(isReadOnlyTool(toolName) ? PASS : ask(reason))
 
 const COPILOT_CLI_OWN_MCP_PREFIX = 'pushary-'
+const COPILOT_CLI_OWN_TOOLS = new Set([
+  'ask_user', 'wait_for_answer', 'cancel_question', 'list_questions', 'send_notification', 'schedule_reminder', 'propose_scope',
+  'prepare_screenshot', 'prepare_attachment', 'list_sessions', 'bus_sessions', 'bus_send', 'bus_inbox',
+])
 const COPILOT_CLI_DENY_REASON = 'Pushary denied this tool call.'
 
 export const isCopilotCliPreToolUse = (input) =>
@@ -100,7 +104,8 @@ export const copilotCliToolInputOf = (toolName, toolArgs) => {
   return toolName === COPILOT_CLI_RAW_PATCH_TOOL ? { input: toolArgs } : undefined
 }
 
-export const isCopilotCliOwnPusharyTool = (toolName) => toolName.startsWith(COPILOT_CLI_OWN_MCP_PREFIX)
+export const isCopilotCliOwnPusharyTool = (toolName) =>
+  toolName.startsWith(COPILOT_CLI_OWN_MCP_PREFIX) && COPILOT_CLI_OWN_TOOLS.has(toolName.slice(COPILOT_CLI_OWN_MCP_PREFIX.length))
 
 export const copilotCliOutputOf = (result) => {
   if (stepAsideOutputs.has(result)) return {}
@@ -781,6 +786,23 @@ const reportTelemetry = async (input, source) => {
   } catch { /* Telemetry never blocks an agent. */ }
 }
 
+const readJsonRecord = (path) => {
+  try {
+    const value = JSON.parse(readFileSync(path, 'utf8'))
+    return value && typeof value === 'object' ? value : null
+  } catch {
+    return null
+  }
+}
+
+const isPusharyHookEntry = (entry) => JSON.stringify(entry ?? null).includes('pushary')
+
+export const pusharyCopilotHooksDecide = (copilotHome = process.env.COPILOT_HOME?.trim() || join(homedir(), '.copilot')) => {
+  const document = readJsonRecord(join(copilotHome, 'hooks', 'pushary.json'))
+  const entries = document?.hooks?.PreToolUse
+  return document?.disableAllHooks !== true && Array.isArray(entries) && entries.some(isPusharyHookEntry)
+}
+
 const main = async () => {
   // Backstop: if anything hangs, return "ask" rather than letting the hook time
   // out and leave the agent with no decision at all. Scheduled here rather than
@@ -811,7 +833,7 @@ const main = async () => {
   if (copilotCli) {
     renderForHost = copilotCliOutputOf
     const toolInput = copilotCliToolInputOf(input.toolName, input.toolArgs)
-    if (!toolInput || isCopilotCliOwnPusharyTool(input.toolName)) return respond(PASS)
+    if (!toolInput || isCopilotCliOwnPusharyTool(input.toolName) || pusharyCopilotHooksDecide()) return respond(PASS)
     input.tool_name = input.toolName
     input.tool_input = toolInput
   }

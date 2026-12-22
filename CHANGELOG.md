@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.41
+
+- In GitHub Copilot CLI, a tool from another connector whose name starts with `pushary-` is asked about like any other. Only Pushary's own tools run without a question. The plugin also leaves approvals to Pushary's own Copilot CLI hooks when they are installed, so you are asked once. Copilot agent plugin 0.2.38 has the same change.
+
 ## 0.2.40
 
 - Approval text hides the value after a long credential flag given after a space or `=`, in any command (`--pw hunter2`, `--api-key abc`, `--db-password x`). A bare `--password` with a space stays readable, because `mysql` and `psql` read it as a prompt (#5721). Copilot agent plugin 0.2.37 ships the same redaction.
