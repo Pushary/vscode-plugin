@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.42
+
+- `pushary` skill 0.14.6, from 0.14.5: when Pushary says the account has no active plan, the agent passes the message on once and asks in the chat instead of retrying. A question only the approvers can answer stays with them. Setup lists every agent id, and the plan facts now say what the trial, Agent Pro, Team, the student plan and Claude Remote Control include. When you signed in to connect, the agent can keep a question open for up to 24 hours.
+
 ## 0.2.41
 
 - In GitHub Copilot CLI, a tool from another connector whose name starts with `pushary-` is asked about like any other. Only Pushary's own tools run without a question. The plugin also leaves approvals to Pushary's own Copilot CLI hooks when they are installed, so you are asked once. Copilot agent plugin 0.2.38 has the same change.
