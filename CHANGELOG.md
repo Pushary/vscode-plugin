@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.43
+
+- Approval text hides passwords in more commands written for Windows: `.exe` programs, PowerShell variables and commands split over lines in PowerShell. Copilot agent plugin 0.2.39 has the same change.
+
 ## 0.2.42
 
 - `pushary` skill 0.14.6, from 0.14.5: when Pushary says the account has no active plan, the agent passes the message on once and asks in the chat instead of retrying. A question only the approvers can answer stays with them. Setup lists every agent id, and the plan facts now say what the trial, Agent Pro, Team, the student plan and Claude Remote Control include. When you signed in to connect, the agent can keep a question open for up to 24 hours.
