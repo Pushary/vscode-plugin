@@ -608,8 +608,15 @@ const pollForAnswer = async (apiKey, correlationId, deadlineMs) => {
   return { answered: false }
 }
 
-const fromTimeoutAction = (action, deniedReason) =>
-  action === 'approve' ? ALLOW : action === 'deny' ? deny(deniedReason) : ask()
+const UNCONFIRMED_WAIT_REASON = 'Nobody answered, and Pushary could not confirm that this approval was open on a phone for the whole wait. The action was not run. Retry it to ask again.'
+
+const fromTimeoutAction = (action, deniedReason, mayApprove) => {
+  switch (action) {
+    case 'approve': return mayApprove ? ALLOW : deny(UNCONFIRMED_WAIT_REASON)
+    case 'deny': return deny(deniedReason)
+    default: return ask()
+  }
+}
 
 const DENIED = 'The user denied this command via a Pushary push approval. Do not run it. Propose an alternative or ask how to proceed.'
 
@@ -624,20 +631,39 @@ const stopped = (result) => result?.handoffAction === 'stop'
 const STOPPED = { answered: false, handoffAction: 'stop' }
 const STOP_REASON = 'This approval was cancelled or its state could not be verified. Do not run the action; wait for a new user instruction.'
 
+const NOBODY_ANSWERED = { answered: false, nobodyAnswered: true }
+const CANCELLED_ELSEWHERE = { answered: false, cancelledElsewhere: true }
+const CANCELLED_BY_AN_UNNAMED_CALLER = { answered: false }
+
+const withdrawalOf = (cancelledByThisCall) => {
+  switch (cancelledByThisCall) {
+    case true: return NOBODY_ANSWERED
+    case false: return CANCELLED_ELSEWHERE
+    default: return CANCELLED_BY_AN_UNNAMED_CALLER
+  }
+}
+
 const withdrawQuestion = async (apiKey, correlationId) => {
   try {
     const cancelled = await callTool(apiKey, 'cancel_question', { correlationId }, WITHDRAW_TIMEOUT_MS)
     if (stopped(cancelled)) return STOPPED
-    if (cancelled?.cancelled === true) return { answered: false }
+    if (cancelled?.cancelled === true) return withdrawalOf(cancelled.cancelledByThisCall)
     const answer = await callTool(apiKey, 'wait_for_answer', { correlationId, timeoutMs: 1_000 }, WITHDRAW_TIMEOUT_MS)
     if (answer?.answered) return answer
-    return answer?.status === 'expired' ? { answered: false } : STOPPED
+    return answer?.status === 'expired' ? NOBODY_ANSWERED : STOPPED
   } catch {
     return STOPPED
   } finally {
     activeQuestion = undefined
   }
 }
+
+const withdrawAtTheDeadline = async (apiKey, correlationId) => {
+  const withdrawal = await withdrawQuestion(apiKey, correlationId)
+  return withdrawal.cancelledElsewhere ? STOPPED : withdrawal
+}
+
+const silenceMayApprove = (asked, withdrawal) => asked.overflow !== true && withdrawal.nobodyAnswered === true
 
 const handedOff = (asked) => asked.suppressed || asked.status === 'terminal' || asked.status === 'notified'
   || asked.handoffAction === 'cancel_then_ask_in_current_client'
@@ -655,7 +681,7 @@ const questionLimitOutcome = (refusesUnanswered) =>
 // push_only: wait up to the policy timeout, then apply the timeout action.
 const handlePushOnly = async (apiKey, command, project, ident, timeoutSeconds, timeoutAction) => {
   let asked
-  const args = { ...askArgs(command, project, ident), requestId: randomUUID() }
+  const args = { ...askArgs(command, project, ident), requestId: randomUUID(), ...(timeoutAction === 'approve' ? { runsWhenUnanswered: true } : {}) }
   try {
     asked = await askUser(apiKey, args)
   } catch (error) {
@@ -694,13 +720,13 @@ const handlePushOnly = async (apiKey, command, project, ident, timeoutSeconds, t
   }
   if (answer.answered) return fromAnswer(answer)
 
-  const late = await withdrawQuestion(apiKey, asked.correlationId)
+  const late = await withdrawAtTheDeadline(apiKey, asked.correlationId)
   if (stopped(late)) return deny(STOP_REASON)
   if (late.answered) return fromAnswer(late)
 
   // If VS Code's hook limit cut us off before the configured timeout, hand off to
   // VS Code's own prompt rather than misapplying the policy's timeout action.
-  if (cap >= realMs && Date.now() >= deadline) return fromTimeoutAction(timeoutAction, 'No response within the approval timeout; denied per your Pushary policy.')
+  if (cap >= realMs && Date.now() >= deadline) return fromTimeoutAction(timeoutAction, 'No response within the approval timeout; denied per your Pushary policy.', silenceMayApprove(asked, late))
   return ask()
 }
 
@@ -741,7 +767,7 @@ const handlePushFirst = async (apiKey, command, project, ident, pushFirstSeconds
   }
   if (answer.answered) return fromAnswer(answer)
 
-  const late = await withdrawQuestion(apiKey, asked.correlationId)
+  const late = await withdrawAtTheDeadline(apiKey, asked.correlationId)
   if (stopped(late)) return deny(STOP_REASON)
   if (late.answered) return fromAnswer(late)
   return ask('No answer from your phone in time, so the request was withdrawn there. Approve here.')
