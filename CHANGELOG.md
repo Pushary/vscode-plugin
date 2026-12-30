@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.46
+
+- When a policy runs a step because nobody answered, the gate now tells Pushary when that happens. A phone call that would come too late is skipped, and does not count as reaching you.
+- Copilot agent plugin 0.2.42 has the same change.
+
 ## 0.2.45
 
 - The gate waits up to 10 minutes for your answer instead of 45 seconds, when its hook was registered with the longer limit. The plugin registers it with this update. If Pushary's setup installed your hook, run `npx -y pushary@latest setup` once. Until then it keeps waiting 45 seconds.

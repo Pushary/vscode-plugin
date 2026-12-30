@@ -730,10 +730,17 @@ const askUser = (apiKey, args) => {
 const questionLimitOutcome = (refusesUnanswered) =>
   refusesUnanswered ? deny(QUESTION_LIMIT_REASON) : ask(QUESTION_LIMIT_PROMPT_REASON)
 
+const ruleWaitMsOf = (timeoutSeconds, timeoutAction) => timeoutAction === 'wait' ? MAX_BLOCK_MS : Math.max(timeoutSeconds, 1) * 1000
+
+const silentRunFieldsOf = (timeoutAction, holdMs) =>
+  timeoutAction === 'approve' ? { runsWhenUnanswered: true, callWindowEndsAt: new Date(Date.now() + holdMs).toISOString() } : {}
+
 // push_only: wait up to the policy timeout, then apply the timeout action.
 const handlePushOnly = async (apiKey, command, project, ident, timeoutSeconds, timeoutAction) => {
+  const realMs = ruleWaitMsOf(timeoutSeconds, timeoutAction)
+  const cap = Math.min(realMs, MAX_BLOCK_MS)
   let asked
-  const args = { ...askArgs(command, project, ident), requestId: randomUUID(), ...(timeoutAction === 'approve' ? { runsWhenUnanswered: true } : {}) }
+  const args = { ...askArgs(command, project, ident), requestId: randomUUID(), ...silentRunFieldsOf(timeoutAction, cap) }
   try {
     asked = await askUser(apiKey, args)
   } catch (error) {
@@ -761,8 +768,6 @@ const handlePushOnly = async (apiKey, command, project, ident, timeoutSeconds, t
     return ask(handoffMessage(asked))
   }
 
-  const realMs = timeoutAction === 'wait' ? MAX_BLOCK_MS : Math.max(timeoutSeconds, 1) * 1000
-  const cap = Math.min(realMs, MAX_BLOCK_MS)
   const deadline = Date.now() + cap
   const answer = await pollForAnswer(apiKey, asked.correlationId, deadline)
   if (stopped(answer)) {
