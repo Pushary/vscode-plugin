@@ -41,7 +41,8 @@ command:
 - no answer from your phone within the window: `ask`, unless your policy's timeout action is
   explicitly `deny`
 - kill switch active in your dashboard: `deny`
-- anything that hangs: a 55 second guard emits `ask` before the 60 second hook timeout
+- anything that hangs: a guard emits `deny` 10 seconds before the 10 minute hook timeout, or 10 seconds before
+  the 60 second timeout of hooks an older version registered
 
 The one case the gate cannot cover is a catastrophic crash before it produces any output, for
 example Node.js missing from PATH. VS Code treats a non-zero exit with no decision as a
