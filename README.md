@@ -165,7 +165,7 @@ echo '{"hook_event_name":"PreToolUse","tool_name":"runTerminalCommand","tool_inp
 
 ## Security
 
-Your key is read at runtime from `PUSHARY_API_KEY`, the plugin `.mcp.json`, or `~/.pushary/config.json`. The gate script has no dependencies. It sends approval and activity data to pushary.com by default; `PUSHARY_BASE_URL` and `PUSHARY_API_URL` can change its API endpoints. The policy check sends the tool input as it is, so your rules can match it. Questions, notifications and activity reports have common secret shapes removed first. Read `scripts/pushary-gate.mjs` to see exactly what it sends. See `SECURITY.md` for details.
+Your key is read at runtime from `PUSHARY_API_KEY`, the plugin `.mcp.json`, or `~/.pushary/config.json`. The gate script has no dependencies. It sends approval and activity data to pushary.com by default; `PUSHARY_BASE_URL` and `PUSHARY_API_URL` can change its API endpoints. The policy check sends the tool input as it is, so your rules can match it. The questions, notifications and activity reports the script sends have common secret shapes removed first. Read `scripts/pushary-gate.mjs` to see exactly what it sends. See `SECURITY.md` for details.
 
 ## License
 

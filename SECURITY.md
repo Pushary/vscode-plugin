@@ -36,7 +36,7 @@ full path.
 **After session events.** Hooks report each session start, prompt you submit, tool result, context
 compaction, subagent start and stop, and finished turn. Each report contains the whole event VS Code
 gives the hook, which includes your prompt text and the input and output of tools. Secrets it
-recognises are removed first. It also carries the working directory, the repository address and a
+recognises are removed first; folder and file paths are not. It also carries the working directory, the repository address and a
 machine id. An event larger than 256 KB is not sent. The Copilot agent plugin in `agent-plugin/`
 registers only the check before a tool call, so it sends none of these reports.
 
@@ -48,7 +48,8 @@ secret in a shape it does not know. In activity reports, a plain password in a f
 as `{"password": "..."}`, is not recognised.
 
 When the agent calls a Pushary MCP tool, such as `ask_user` or `send_notification`, the editor
-sends what the agent wrote to `https://pushary.com/api/mcp/mcp`.
+sends what the agent wrote to `https://pushary.com/api/mcp/mcp`. The plugin does not remove secrets
+from it.
 
 The script has no third-party dependencies and writes nothing to disk. The full source is in this
 repository, so read it before installing.
