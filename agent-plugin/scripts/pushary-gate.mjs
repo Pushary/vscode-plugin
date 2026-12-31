@@ -604,7 +604,7 @@ const extractFilePath = (toolInput) => {
   return typeof path === 'string' && path ? path : undefined
 }
 
-const askArgs = (command, project, ident) => ({
+const askArgs = (command, project, ident, holdMs) => ({
   question: `Allow this action?\n\n${redactSecrets(command)}`,
   type: 'confirm',
   context: `${ident.hostLabel ?? 'VS Code'} agent wants to run this in ${project}`,
@@ -624,7 +624,7 @@ const askArgs = (command, project, ident) => ({
   actionBody: deriveActionBody(command),
   wait: false,
   ...HOLD_BUDGET_FIELD,
-  waitEndsAt: new Date(Date.now() + MAX_BLOCK_MS).toISOString(),
+  waitEndsAt: new Date(Date.now() + holdMs).toISOString(),
 })
 
 const launcherIsGone = () => process.platform !== 'win32' && process.ppid !== LAUNCHER_PID
@@ -740,7 +740,7 @@ const handlePushOnly = async (apiKey, command, project, ident, timeoutSeconds, t
   const realMs = ruleWaitMsOf(timeoutSeconds, timeoutAction)
   const cap = Math.min(realMs, MAX_BLOCK_MS)
   let asked
-  const args = { ...askArgs(command, project, ident), requestId: randomUUID(), ...silentRunFieldsOf(timeoutAction, cap) }
+  const args = { ...askArgs(command, project, ident, cap), requestId: randomUUID(), ...silentRunFieldsOf(timeoutAction, cap) }
   try {
     asked = await askUser(apiKey, args)
   } catch (error) {
@@ -788,8 +788,9 @@ const handlePushOnly = async (apiKey, command, project, ident, timeoutSeconds, t
 
 // push_first: race the push for a short window, then fall back to VS Code's prompt.
 const handlePushFirst = async (apiKey, command, project, ident, pushFirstSeconds) => {
+  const cap = Math.min(Math.max(pushFirstSeconds, 1) * 1000, MAX_BLOCK_MS)
   let asked
-  const args = { ...askArgs(command, project, ident), requestId: randomUUID() }
+  const args = { ...askArgs(command, project, ident, cap), requestId: randomUUID() }
   try {
     asked = await askUser(apiKey, args)
   } catch (error) {
@@ -813,7 +814,6 @@ const handlePushFirst = async (apiKey, command, project, ident, pushFirstSeconds
     return ask(handoffMessage(asked))
   }
 
-  const cap = Math.min(Math.max(pushFirstSeconds, 1) * 1000, MAX_BLOCK_MS)
   const deadline = Date.now() + cap
   const answer = await pollForAnswer(apiKey, asked.correlationId, deadline)
   if (stopped(answer)) {

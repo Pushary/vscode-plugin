@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.47
+
+- The phone now shows how long this rule really waits. After the editor closed the gate by force, a card could look live for up to 10 minutes, even under a 20 second rule.
+- Copilot agent plugin 0.2.43 has the same change.
+
 ## 0.2.46
 
 - When a policy runs a step because nobody answered, the gate now tells Pushary when that happens. A phone call that would come too late is skipped, and does not count as reaching you.
